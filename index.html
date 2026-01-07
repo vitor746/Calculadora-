@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Victor 8a</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .calc-container {
+            background: #0f3460;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 340px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .display {
+            background: #1a1a2e;
+            color: #e94560;
+            text-align: right;
+            padding: 20px;
+            font-size: 2.5rem;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            word-wrap: break-word;
+            word-break: break-all;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .history {
+            font-size: 0.9rem;
+            color: #533483;
+            height: 20px;
+        }
+
+        .btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: scale(0.92);
+        }
+
+        .btn-number {
+            background-color: #16213e;
+            color: white;
+        }
+
+        .btn-op {
+            background-color: #533483;
+            color: white;
+        }
+
+        .btn-equal {
+            background-color: #e94560;
+            color: white;
+        }
+
+        .btn-clear {
+            background-color: #4e4e4e;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: #0f3460;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            max-width: 80%;
+            border: 2px solid #e94560;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calc-container">
+        <div class="display">
+            <div id="history" class="history"></div>
+            <div id="result">0</div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+            <!-- Linha 1 -->
+            <button onclick="clearDisplay()" class="btn btn-clear col-span-2 p-4 rounded-xl font-bold text-xl">AC</button>
+            <button onclick="deleteLast()" class="btn btn-clear p-4 rounded-xl font-bold text-xl">DEL</button>
+            <button onclick="appendOperator('/')" class="btn btn-op p-4 rounded-xl font-bold text-xl">÷</button>
+            
+            <!-- Linha 2 -->
+            <button onclick="appendNumber('7')" class="btn btn-number p-4 rounded-xl font-bold text-xl">7</button>
+            <button onclick="appendNumber('8')" class="btn btn-number p-4 rounded-xl font-bold text-xl">8</button>
+            <button onclick="appendNumber('9')" class="btn btn-number p-4 rounded-xl font-bold text-xl">9</button>
+            <button onclick="appendOperator('*')" class="btn btn-op p-4 rounded-xl font-bold text-xl">×</button>
+
+            <!-- Linha 3 -->
+            <button onclick="appendNumber('4')" class="btn btn-number p-4 rounded-xl font-bold text-xl">4</button>
+            <button onclick="appendNumber('5')" class="btn btn-number p-4 rounded-xl font-bold text-xl">5</button>
+            <button onclick="appendNumber('6')" class="btn btn-number p-4 rounded-xl font-bold text-xl">6</button>
+            <button onclick="appendOperator('-')" class="btn btn-op p-4 rounded-xl font-bold text-xl">-</button>
+
+            <!-- Linha 4 -->
+            <button onclick="appendNumber('1')" class="btn btn-number p-4 rounded-xl font-bold text-xl">1</button>
+            <button onclick="appendNumber('2')" class="btn btn-number p-4 rounded-xl font-bold text-xl">2</button>
+            <button onclick="appendNumber('3')" class="btn btn-number p-4 rounded-xl font-bold text-xl">3</button>
+            <button onclick="appendOperator('+')" class="btn btn-op p-4 rounded-xl font-bold text-xl">+</button>
+
+            <!-- Linha 5 -->
+            <button onclick="appendNumber('0')" class="btn btn-number p-4 rounded-xl font-bold text-xl">0</button>
+            <button onclick="appendNumber('.')" class="btn btn-number p-4 rounded-xl font-bold text-xl">.</button>
+            <button onclick="calculate()" class="btn btn-equal col-span-2 p-4 rounded-xl font-bold text-xl">=</button>
+        </div>
+
+        <button onclick="showCredits()" class="w-full mt-6 bg-transparent border border-[#533483] text-[#e94560] py-2 rounded-lg hover:bg-[#533483] hover:text-white transition-colors font-semibold">
+            VER CRÉDITOS
+        </button>
+    </div>
+
+    <!-- Modal de Créditos -->
+    <div id="creditModal" class="modal" onclick="closeCredits()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 class="text-2xl font-bold mb-4">Créditos</h2>
+            <p class="text-lg mb-6">Esta calculadora foi desenvolvida com dedicação.</p>
+            <div class="bg-[#1a1a2e] p-4 rounded-lg border-l-4 border-[#e94560]">
+                <p class="text-xl font-mono">by victor 8a</p>
+            </div>
+            <button onclick="closeCredits()" class="mt-8 bg-[#e94560] px-6 py-2 rounded-full font-bold">FECHAR</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = null;
+        let resetScreen = false;
+
+        const resultDisplay = document.getElementById('result');
+        const historyDisplay = document.getElementById('history');
+
+        function updateDisplay() {
+            resultDisplay.innerText = currentInput;
+            if (operator) {
+                historyDisplay.innerText = `${previousInput} ${operator}`;
+            } else {
+                historyDisplay.innerText = '';
+            }
+        }
+
+        function appendNumber(num) {
+            if (currentInput === '0' || resetScreen) {
+                currentInput = num;
+                resetScreen = false;
+            } else {
+                if (num === '.' && currentInput.includes('.')) return;
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operator !== null) calculate();
+            previousInput = currentInput;
+            operator = op;
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operator = null;
+            resetScreen = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (operator === null || resetScreen) return;
+            
+            let res;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            switch(operator) {
+                case '+': res = prev + current; break;
+                case '-': res = prev - current; break;
+                case '*': res = prev * current; break;
+                case '/': 
+                    if (current === 0) {
+                        alert("Erro: Divisão por zero");
+                        clearDisplay();
+                        return;
+                    }
+                    res = prev / current; 
+                    break;
+                default: return;
+            }
+
+            historyDisplay.innerText = `${previousInput} ${operator} ${currentInput} =`;
+            currentInput = res.toString();
+            operator = null;
+            resetScreen = true;
+            resultDisplay.innerText = currentInput;
+        }
+
+        // Funções do Modal
+        function showCredits() {
+            document.getElementById('creditModal').style.display = 'flex';
+        }
+
+        function closeCredits() {
+            document.getElementById('creditModal').style.display = 'none';
+        }
+
+        // Suporte a teclado
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= 0 && e.key <= 9) appendNumber(e.key);
+            if (e.key === '.') appendNumber('.');
+            if (e.key === '=' || e.key === 'Enter') calculate();
+            if (e.key === 'Backspace') deleteLast();
+            if (e.key === 'Escape') clearDisplay();
+            if (['+', '-', '*', '/'].includes(e.key)) appendOperator(e.key);
+        });
+    </script>
+</body>
+</html>
+
